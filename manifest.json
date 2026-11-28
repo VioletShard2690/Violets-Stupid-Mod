@@ -1,0 +1,17 @@
+{
+  "id": "VioletStupidMod",
+  "name": "Violet's Stupid Mod",
+  "display_name": "Violet's Stupid Mod",
+  "author": ["VioletShard"],
+  "description": "hello and welcome to Violet's Stupid Mod, which is a one big joke. This mod not supposed to be taken seriously, just enjoy all the chaos and absurdness of this mod.", 
+  "prefix": "vsm",
+  "main_file": "main.lua",
+  "priority": -69420,
+  "badge_colour": "000000",
+  "badge_text_colour": "69E420",
+  "version": "0.1-gamma",
+  "dependencies": [
+    "Steamodded (>=26.1002.0)",
+    "Amulet (>=3.5.5)"
+  ]
+}
