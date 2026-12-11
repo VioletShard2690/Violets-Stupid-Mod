@@ -9,7 +9,7 @@
   "priority": -69420,
   "badge_colour": "000000",
   "badge_text_colour": "69E420",
-  "version": "0.1-gamma",
+  "version": "0.12-gamma",
   "dependencies": [
     "Steamodded (>=26.1002.0)",
     "Amulet (>=3.5.5)"

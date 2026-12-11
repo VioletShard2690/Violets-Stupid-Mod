@@ -172,7 +172,7 @@ VSM.oops_joker{key = 'all_oops',
                 func = function()
                     local oops_pool = {}
                     for k, v in pairs(G.P_CENTERS) do
-                        if v.set == 'Joker' and v.pools and v.pools['Oops!'] then
+                        if v.set == 'Joker' and v.pools and v.pools['oops'] then
                             oops_pool[#oops_pool + 1] = v.key
                         end
                     end
@@ -469,106 +469,7 @@ VSM.oops_joker{key = 'all_double_it',
         end
     end
 }
-VSM.oops_joker{key = 'all_madnesss', -- no sprite
-    name = 'Oops! All madnesss',
-    desc = {
-        "{C:green}#1# in{} {C:blue}#2# out of{} {C:purple}#3#{} chance",
-        "to get {X:chips,C:white}^green banana{} Chips,",
-        "with a {C:green}#4# in FOUR{} chance to",
-        "re-index the matrix by {X:mult,C:white}^#5#{} mult.",
-        "Every time {C:green}New-York in 12.673e$!* {C:blue}between jokir12 {C:purple}out 6",
-        "{C:red}inside sideway potato {C:attention}with i for range(chance){} chance is triggered",
-        "this joker gains {C:green}+#6# probability{} if {C:attention}1 in cow{} chance not triggered.",
-        "If {C:red}System.Error(void){} == {C:blue}true{}, formats {C:attention}G.GAME.hands['NaN']{}",
-        "into {X:mult,C:white}^#7#{} mult inside your {C:inactive}windows/system32/{}",
-        "{C:red}FATAL ERROR:{} Unhandled potato exception in {C:attention}G.FUNCS.collide_cow(){}",
-        "Multiply Ante by {X:purple,C:white}^0.0001%{} for each {C:money}sub-atomic cent{} owned",
-        "Convert {C:hearts}Hearts{} into {C:diamonds}Diamonds{} sideways",
-        "If played hand contains exactly {C:attention}3.54 of a Kind{}, delete {C:joker}Joker 4{} from reality Number 907",
-        "Execute {C:purple}for _, v in ipairs(G.GALAXY) do void() end{}",
-        "{X:mult,C:white}^cucumber{} mult if system clock is divisible by {C:attention}green{}",
-        "{C:green}sqrt(-1) out of pi{} chance to trigger all of this",
-        "each frame there are a {C:green}* inside #8#{} chance for {C:green}backflip in q order 84 chances {C:blue}with geometrical finger{} chance",
-        "for {C:green}el primo in vortex {C:blue}in ^2^ {C:purple}out {C:red}inside {C:attention}between {}{C:money}under {}{C:inactive}on WASD{} chance of",
-        "{C:green}#9# on shardium{} chance to trigger {C:red}+1-1{} Mult",
-        "otherwise:",
-        "{C:green}blueberry in milky way Number D{} chance of {C:green}!! in !!!!!!{} chance for {C:green}yaguar in white pants {C:blue}in australia{} chance",
-        "to do {C:dark_edition}NOTHING{} if {C:green}socks in butterfly {C:blue}with leaf {C:purple}out lighter{} chance not triggered {C:attention}328{} times in a row.",
-        "{C:inactive}(Increases or decreases all variations of Luck, Potatoes, Bovines and Your Sanity){}"
-    },
-    config = {
-        extra = {
-            madness_level = 3, apple_factor = 2, four_factorial = 24, banana_exponent = 1.5, mult_power = 0.77,
-            cow_prob = 1, potato_power = 999, socks_streak = 0
-        }
-    },
-    rarity = 2,
-    loc_vars = function(self, info_queue, card) -- just threw some random shit in here
-        local vars = (card and card.ability and card.ability.extra) and card.ability.extra or self.config.extra
-        return { vars = { 
-            vars.madness_level, vars.apple_factor, "apple", 
-            vars.banana_exponent, vars.mult_power, vars.cow_prob, vars.potato_power,
-            "([{*!*}])", "{C:green}"
-        } }
-    end,
-    calculate = function(self, card, context) -- same as loc_vars
-        if context.joker_main then
-            if pseudorandom('cow_chance') > (G.GAME.probabilities.normal / 10) then
-                card.ability.extra.cow_prob = card.ability.extra.cow_prob + 1
-                if VSM.chance('sideway_potato', 9, 10) then
-                    local shift_amount = math.random(1, 4)
-                    local sub_atomic_cents = (G.GAME.dollars % 1) * 1000
-                    if sub_atomic_cents > 0 then
-                        ease_ante(sub_atomic_cents * 0.00001)
-                    end
-                    local cucumber_mult = 1
-                    if os.time() % 2 == 0 then
-                        cucumber_mult = 1.5
-                    end
-                    if VSM.chance('backflip', 1, 2) then
-                        SMODS.change_play_limit(math.random(-1, 2))
-                        SMODS.change_discard_limit(math.random(-1, 2))
-                    end
-                    local final_emult = (card.ability.extra.mult_power ^ card.ability.extra.cow_prob) * cucumber_mult
-                    return {
-                        message = '+1-1 Mult',
-                        Xchip_mod = 2 ^ shift_amount,
-                        Emult_mod = final_emult,
-                        colour = G.C.GREEN
-                    }
-                end
-            else
-                card.ability.extra.cow_prob = 1
-                card.ability.extra.socks_streak = 0
-                G.hand:change_size(-1)
-                return {
-                    message = 'COW COLLISION ERROR!',
-                    colour = G.C.RED
-                }
-            end
-            card.ability.extra.socks_streak = card.ability.extra.socks_streak + 1
-            if card.ability.extra.socks_streak >= 328 then
-                card.ability.extra.socks_streak = 0
-                check_for_unlock({ type = "vsm_actual_nothing" })
-                return {
-                    message = 'ABSOLUTE NOTHINGNESS',
-                    colour = G.C.DARK_EDITION
-                }
-            end
-        end
-        if context.discard and not context.blueprint then
-            if #context.full_hand == 3 then
-                for _, c in ipairs(G.hand.cards) do
-                    if c.base.suit == 'Hearts' then
-                        c:change_suit('Diamonds')
-                    end
-                end
-                return { message = 'Hearts rotated 90°', colour = G.C.PURPLE }
-            end
-        end
-    end
-}
-VSM.oops_joker{key = 'all_placeholder',
+VSM.oops_joker{key = 'all_placeholders',
     name = 'Oops! All Placeholders',
     desc = {
         "Gains {X:mult,C:white}X#1#{} Mult for every",
@@ -582,7 +483,7 @@ VSM.oops_joker{key = 'all_placeholder',
         local count = 0
         if G.jokers and G.jokers.cards then
             for _, j in ipairs(G.jokers.cards) do
-                if j.config.center and j.config.center.pools and j.config.center.pools["Oops!"] then
+                if j.config.center and j.config.center.pools and j.config.center.pools["oops"] then
                     count = count + 1
                 end
             end
@@ -594,7 +495,7 @@ VSM.oops_joker{key = 'all_placeholder',
         if context.joker_main then
             local count = 0
             for _, j in ipairs(G.jokers.cards) do
-                if j.config.center and j.config.center.pools and j.config.center.pools["Oops!"] then
+                if j.config.center and j.config.center.pools and j.config.center.pools["oops"] then
                     count = count + 1
                 end
             end
@@ -633,8 +534,8 @@ VSM.oops_joker{key = 'god_of_all_oops', -- no sprite
                 colour = G.C.BLUE
             }
         end
-        if (context.buying_card and context.card and context.card.config.center and context.card.config.center.pools and context.card.config.center.pools['Oops!']) or
-           (context.open_booster and context.card and context.card.config.center and context.card.config.center.pools and context.card.config.center.pools['Oops!']) then
+        if (context.buying_card and context.card and context.card.config.center and context.card.config.center.pools and context.card.config.center.pools['oops']) or
+           (context.open_booster and context.card and context.card.config.center and context.card.config.center.pools and context.card.config.center.pools['oops']) then
             card.ability.extra.current_e_chips = card.ability.extra.current_e_chips + card.ability.extra.gain
             return {
                 message = 'Upgrade!',
@@ -642,7 +543,7 @@ VSM.oops_joker{key = 'god_of_all_oops', -- no sprite
             }
         end
         if context.selling_card and context.card and context.card.config.center then
-            if context.card.config.center.pools and context.card.config.center.pools['Oops!'] then
+            if context.card.config.center.pools and context.card.config.center.pools['oops'] then
                 card.ability.extra.current_e_chips = card.ability.extra.current_e_chips + card.ability.extra.gain
                 return {
                     message = 'Upgrade!',
@@ -661,7 +562,7 @@ VSM.oops_joker{key = 'god_of_all_oops', -- no sprite
             local total_negatives = card.ability.extra.base_negatives + card.ability.extra.sold_bonus
             local oops_pool = {}
             for k, v in pairs(G.P_CENTERS) do
-                if v.set == 'Joker' and v.pools and v.pools['Oops!'] then
+                if v.set == 'Joker' and v.pools and v.pools['oops'] then
                     oops_pool[#oops_pool + 1] = v.key
                 end
             end
@@ -703,9 +604,9 @@ VSM.oops_joker{key = "all_scoring_operators",
     pos = { x = 8, y = 1 },
     name = "Oops! All Scoring Operators",
     desc = {
-        "increases {C:sol}sol{} by current value of",
+        "increases {C:vsm_sol}sol{} by current value of",
         "all listed probabilities when bought",
-        "{C:inactive}(will give {C:sol}+#1#{C:inactive} sol)"
+        "{C:inactive}(will give {C:vsm_sol}+#1#{C:inactive} sol)"
             },
     loc_vars = function(self, info_queue, card)
         local alp = G.GAME and G.GAME.probabilities and G.GAME.probabilities.normal
@@ -810,4 +711,19 @@ VSM.oops_joker{key = 'or_is_it',
     remove_from_deck = function(self, card, from_debuff)
         G.GAME.probabilities.normal = G.GAME.probabilities.normal / card.ability.alp_mult
     end
+}
+
+VSM.booster{key = 'oops_pack',
+    extra = 3,
+    cost = 6,
+    weight = 1,
+    name = 'Oops! All pack',
+    desc = {
+        "Choose {C:attention}#2#{} of up to",
+        "{C:attention}#1#{} {C:green}Oops!{} Jokers"
+    },
+    group = "Oops! All pack",
+    kind = 'oops',
+    card_set = 'oops',
+    append = 'vsm_oops'
 }

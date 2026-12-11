@@ -38,7 +38,7 @@ SMODS.Achievement{key = "gd_reference",
     },
     bypass_all_unlocked = true,
     unlock_condition = function(self, args)
-        if G.GAME.vsm_sol >= 7 and not G.GAME.ascended_deck_applied then return true end
+        if G.GAME.vsm_sol >= VSM.max_sol_level and not G.GAME.ascended_deck_applied then return true end
     end
 }
 SMODS.Achievement{key = "big_boi",
@@ -70,22 +70,6 @@ SMODS.Achievement{key = "all_naneinf",
         and G.GAME.probabilities.normal
         and G.GAME.probabilities.normal >= 2^1024
         then return true end
-    end
-}
-SMODS.Achievement{key = "actual_nothing",
-    loc_txt = {
-        name = "Actual nothing!",
-        description = {
-            "Not trigger socks in butterfly",
-            "with leaf out lighter",
-            "chance 328 times in a row"
-        }
-    },
-    bypass_all_unlocked = true,
-    hidden_name = false,
-    hidden_text = true,
-    unlock_condition = function(self, args)
-        return args.type == 'vsm_actual_nothing'
     end
 }
 SMODS.Achievement{key = "divide_0",

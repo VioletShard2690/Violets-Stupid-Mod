@@ -4318,15 +4318,18 @@ return {
             ch_c_vsm_no_flush={
                 "Can't pway hands that contain a fwush"
             },
-			ch_c_vsm_equals_neg_2_sol={
-				"{X:dark_sol,C:white}=-2{} sow"
+			ch_c_vsm_equals_neg_8_sol={
+				"{X:vsm_dark_sol,C:white}=-8{} sow"
 			},
 			ch_c_vsm_cant_change_sol={
-				"{C:sol}sow{} cant be changed",
+				"{C:vsm_sol}sow{} cant be changed",
             },
 			ch_c_vsm_all_windows = {
-				"Aww Jokews awe {C:eternal}Windows{}"
+				"Aww Jokews has {C:attention}Windows{} instawwed"
 			},
+			ch_c_vsm_only_gamble_in_shop = {
+				'Onwy {C:vsm_gamble}Gambwe Cawds{} can appeaw in {C:attention}shop'
+			}
         },
     },
 }

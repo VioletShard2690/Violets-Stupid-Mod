@@ -5,8 +5,8 @@ SMODS.Back{key = "descended_deck",
         name = "Descended Deck",
         text = {
             "{X:attention,C:white}x0.1{} blind size",
-            "{X:dark_sol,C:white}=1{} sol",
-            "{C:sol}sol{} cant be changed",
+            "{X:vsm_dark_sol,C:white}=1{} sol",
+            "{C:vsm_sol}sol{} cant be changed",
         }
     },
     apply = function(self)
@@ -31,7 +31,7 @@ SMODS.Back{key = "ascended_deck",
         name = "Ascended Deck",
         text = {
             "{X:attention,C:white}x2500{} blind size",
-            "{X:dark_sol,C:white}=6{} sol",
+            "{X:vsm_dark_sol,C:white}=6{} sol",
             "win at ante {C:attention}24",
             "{C:attention}+10000{} ante scaling",
             "THIS F{X:red,C:red}UCK{}ING SCORING", -- when i just created this deck, it was x50 blind size, 16 win ante and +0 ante scaling, so, yea...
@@ -64,7 +64,7 @@ SMODS.Back{key = "small_deck_just_like_your_pp",
                     "No Big Blind",
                     "No Boss Blind",
                     "{C:inactive,s:0.8}(wait, how i'm supposed to increase ante?)",
-                    "{C:red}WIP"
+                    VSM.wip_text
         }
     },
     apply = function(self)
@@ -90,7 +90,7 @@ SMODS.Back{key = "kced_amsalp",
         text = {
             "swaps {C:chips}Chips{} with {C:mult}Mult",
             "before scoring",
-            "{C:red}WIP",
+            VSM.wip_text
         }
     },
     calculate = function(self, card, context)
@@ -155,7 +155,7 @@ SMODS.Back{key = 'rigged_deck',
             "has {C:attention}better{} odds",
             "and {C:red}bad{} probabilities",
             "has {C:attention}worser{} odds to happen",
-            "{C:red}WIP"
+            VSM.wip_text
         }
     },
     discovered = true,
@@ -262,8 +262,9 @@ SMODS.Back{key = "kced_deggir",
         }))
     end
 }
-VSM.RGB_EDITIONS = { 'foil', 'holo', 'polychrome', 'negative' }
 SMODS.Back{key = 'rgb_deck',
+    discovered = true,
+    atlas = 'decks',
     loc_txt = {
         name = "RGB Keyboard Deck",
         text = {
@@ -295,25 +296,8 @@ SMODS.Back{key = 'rgb_deck',
         end
     end
 }
-for _, ed in ipairs(VSM.RGB_EDITIONS) do
-    SMODS.ScreenShader{key = 'vsm_' .. ed,
-        shader = ed,
-        prefix_config = { shader = false },
-        should_apply = function(self)
-            return G.GAME.vsm_rgb_edition and G.GAME.vsm_rgb_edition == ed
-        end,
-        send_vars = function(self)
-            local w, h = G.CANVAS:getPixelWidth(), G.CANVAS:getPixelHeight()
-            return {
-                [ed] = { G.TIMERS.REAL / 28, G.TIMERS.REAL },
-                time = G.TIMERS.REAL,
-                texture_details = { 0, 0, w, h },
-                image_details = { w, h },
-            }
-        end
-    }
-end
 SMODS.Back{key = 'banana_deck',
+    discovered = true,
     atlas = 'Joker',
     prefix_config = { atlas = false },
     pos = { x = 7, y = 6 },
@@ -330,10 +314,10 @@ SMODS.Back{key = 'banana_deck',
                 local cavendish_count = 0
                 for k, v in pairs(G.playing_cards) do
                     if VSM.chance('vsm_banana_deck', 1, 10) then
-                        v:set_ability(G.P_CENTERS.j_cavendish)
+                        v:vsm_bananafy(true)
                         cavendish_count = cavendish_count + 1
                     else
-                        v:set_ability(G.P_CENTERS.j_gros_michel)
+                        v:vsm_bananafy()
                     end
                 end
                 if cavendish_count == #G.playing_cards then
@@ -342,19 +326,11 @@ SMODS.Back{key = 'banana_deck',
                 return true
             end
         }))
-    end,
-    calculate = function(self, back, context)
-        if context.individual and context.cardarea == G.play then
-            if context.other_card.config.center == G.P_CENTERS.j_gros_michel then
-                return { mult = G.P_CENTERS.j_gros_michel.config.extra.mult }
-            end
-            if context.other_card.config.center == G.P_CENTERS.j_cavendish then
-                return { xmult = G.P_CENTERS.j_cavendish.config.extra.Xmult }
-            end
-        end
     end
 }
 SMODS.Back{key = 'chips_deck',
+    discovered = true,
+    atlas = 'decks',
     loc_txt = {
         name = "Chips Deck",
         text = {
@@ -382,6 +358,8 @@ SMODS.Back{key = 'chips_deck',
     end
 }
 SMODS.Back{key = 'very_big_deck',
+    discovered = true,
+    atlas = 'decks',
     loc_txt = {
         name = "Very Big Deck ",
         text = {
@@ -391,5 +369,58 @@ SMODS.Back{key = 'very_big_deck',
     },
     apply = function(self, back)
         VSM.ten_suits = true
+    end
+}
+SMODS.Back{key = 'thin_deck',
+    discovered = true,
+    atlas = 'decks',
+    loc_txt = {
+        name = "Thin Deck",
+        text = {
+            "{C:vsm_fs_req}+1 Flush{} requirement",
+            "{C:vsm_fs_req}-1 Straight{} requirement",
+        },
+    },
+    apply = function(self, back)
+        G.E_MANAGER:add_event(Event({
+            func = function()
+                G.GAME.vsm_flush_req = G.GAME.vsm_flush_req + 1
+                G.GAME.vsm_straight_req = G.GAME.vsm_straight_req - 1
+                return true
+            end
+        }))
+    end
+}
+SMODS.Back{key = 'testdeck',
+    loc_txt = {
+        name = 'Gamble Test DEck',
+        text = {
+            'test',
+            '{C:purple}+20 Consumable slots',
+            string.rep(VSM.wip_text, 10)
+        }
+    },
+    config = { consumable_slot = 20 },
+    print_gcu = function(self)
+        print(string.rep('-', 50))
+        for k, v in pairs(G.GAME.vsm_gamble.cards_used) do
+            print(k .. ' has been used ' .. v .. ' times')
+        end
+    end,
+    apply = function(self, back)
+        G.E_MANAGER:add_event(Event({
+            func = function()
+                for i = 1, 5 do
+                    print(pseudorandom_element(G.P_CENTER_POOLS.Gamble, pseudoseed('vsm_paradox')).key)
+                end
+                self.print_gcu()
+                return true
+            end
+        }))
+    end,
+    calculate = function(self, back, context)
+        if context.setting_blind then
+            self.print_gcu()
+        end
     end
 }

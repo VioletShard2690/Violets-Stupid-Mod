@@ -25,16 +25,16 @@ VSM.math_joker{key = "divide_sign",
     end
 }
 VSM.math_joker{key = "bitwise_shift_sign",
-    rarity = 2,
+    rarity = 'mythic',
     pos = { x = 2 },
     name = "<<",
     desc = {
-        "{X:dark_sol,C:white}=4{} sol",
-        "{C:inactive}(sets sol to <<)"
+        "{X:vsm_dark_sol,C:white}=5{} sol",
+        "{C:inactive}(sets {C:vsm_sol}sol{C:inactive} to <<)"
             },
     add_to_deck = function(self, card, from_debuff)
         card.ability.old_sol = G.GAME.vsm_sol
-        VSM.set_sol(4)
+        VSM.set_sol(5)
     end,
     remove_from_deck = function(self, card, from_debuff)
         VSM.set_sol(card.ability.old_sol)
@@ -101,7 +101,7 @@ VSM.math_joker{key = "multiply_sign",
 VSM.math_joker{key = "floor",
     rarity = 1,
     name = "floor(n)",
-    desc = { "{C:sol}-1{} sol" },
+    desc = { "{C:vsm_sol}-1{} sol" },
     add_to_deck = function(self, card, from_debuff)
         VSM.set_sol(G.GAME.vsm_sol - 1)
     end,
@@ -112,7 +112,7 @@ VSM.math_joker{key = "floor",
 VSM.math_joker{key = "ceiling",
     rarity = 3,
     name = "ceiling(n)",
-    desc = { "{C:sol}+1{} sol" },
+    desc = { "{C:vsm_sol}+1{} sol" },
     add_to_deck = function(self, card, from_debuff)
         VSM.set_sol(G.GAME.vsm_sol + 1)
     end,
@@ -123,7 +123,7 @@ VSM.math_joker{key = "ceiling",
 VSM.math_joker{key = "round",
     rarity = 2,
     name = "round(n)",
-    desc = { "{X:dark_sol,C:white}=1{} sol" },
+    desc = { "{X:vsm_dark_sol,C:white}=1{} sol" },
     add_to_deck = function(self, card, from_debuff)
         card.ability.old_sol = G.GAME.vsm_sol
         VSM.set_sol(1)
@@ -149,7 +149,7 @@ VSM.math_joker{key = "0.30000000000000004",
 VSM.math_joker{key = "math_placeholder",
     rarity = 4,
     name = "Math Joker Placeholder",
-    desc = { "{X:sol,C:white}X2{} sol" },
+    desc = { "{X:vsm_sol,C:white}X2{} sol" },
     add_to_deck = function(self, card, from_debuff)
         if G.GAME.vsm_sol <= VSM.max_sol_level / 2 then
             card.ability.old_sol = G.GAME.vsm_sol
@@ -238,26 +238,37 @@ VSM.math_joker{key = "hyperfactorial",
         end
     end
 }
-VSM.math_joker{key = 'infinity',
-    rarity = 'unreal',
-    name = 'Infinity',
+VSM.math_joker{key = 'equals', -- no sprite (sprite color - orange)
+    rarity = 3,
+    name = '=',
     desc = {
-        '{C:green}#1# in #2#{} chance for',
-        '{X:mult,C:blue}<<1024{} Mult'
+        'Each {C:attention}Joker{C:vsm_balance_percent} balances',
+        '{C:blue}Chips{} and {C:red}Mult{C:vsm_balance_percent} by #1#%'
     },
-    config = { odds = 32 },
     loc_vars = function(self, info_queue, card)
-        return { vars = { G.GAME.probabilities.normal, card.ability.odds } }
+        return { vars = { VSM.balance_desc(10) } }
     end,
     calculate = function(self, card, context)
-        if context.joker_main then
-            if VSM.chance('vsm_inf', 1, card.ability.odds) then
-                return {
-                    mult_mod = mult,
-                    Xmult_mod = 2 ^ 1023,
-                    message = '<<1024 Mult'
-                }
-            end
+        if context.other_joker then
+            local text = VSM.balance_a_bit(hand_chips, mult, 10, 'card')
+            return text
         end
     end
+}
+
+VSM.booster{key='calc', -- calc is short for calculator
+    atlas = 'boosters',
+    extra = math.root(math.floor(math.tau + math.pi), math.floor(math.euler)), -- V
+    cost = math.round(math.tau + math.ceil(math.euler) - math.floor(math.pi)), -- why there are no numbers T_T
+    weight = math.euler / (math.ceil(math.pi) - math.floor(math.euler)), --       ^
+    discovered = true,
+    name = 'Calculator',
+    desc = {
+        'Choose {C:attention}#2#{} of up to',
+        "{C:attention}#1# {C:vsm_math}math{} jokers"
+    },
+    group = "Calculator",
+    kind = 'math',
+    card_set = 'math',
+    append = 'vsm_calc' -- calc is short for calculator
 }

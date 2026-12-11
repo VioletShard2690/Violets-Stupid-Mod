@@ -1,82 +1,6 @@
-VSM.misc_joker{key = "test",
-    rarity = 'unreal',
-    atlas = 'moving_joker',
-    config = { money_mult = 3, extra = { dco = 1 }, xmult = 1, xmult_gain = 0.5, uses = 4 },
-    name = "test jokir",
-    desc = {
-        "crash test",
-        "sol test",
-        "math test: #1#, #2#, #3#, #4#, #5#",
-        "DCO rarity test",
-        "animation test",
-        "companion test",
-        "VSM.dco_rarities test: #7# (#8#)",
-        "element test: {element:1}",
-        "use test: {X:mult,C:white}x#9#{} Mult, #10# uses left",
-        "use test 2",
-        "badge test",
-        "{E:vsm_rotating}rotation{} test",
-        "crash test 2"
-        },
-    loc_vars = function(self, info_queue, card)
-        local minus_1 = math.negate(1)
-        local minus_inf = math.negate(math.inf)
-        return { vars = { math.pi, math.euler, math.inf, minus_1, minus_inf,
-        card.ability.money_mult, VSM.dco_rarities[card.ability.extra.dco], card.ability.extra.dco,
-        card.ability.xmult, card.ability.uses,
-        elements = { { n=G.UIT.R, config = { align="cm" }, nodes = {
-                { n=G.UIT.O, config = {
-                    object = SMODS.create_sprite(0, 0, 0.71, 0.95, "vsm_misc_jokers", {x = 0, y = 0})
-                } }
-            } } }
-        } }
-    end,
-    can_use = function(self, card)
-        return G.hand and (#G.hand.highlighted == 1) and G.hand.highlighted[1] -- taken from cryptids code (ccd.toml)
-        -- return card.ability.uses > 0 -- use test 1
-    end,
-    use = function(self, card)
-        G.hand.highlighted[1]:set_ability(G.P_CENTERS.m_vsm_4_jimbos)
-        -- card.ability.xmult = card.ability.xmult + card.ability.xmult_gain -- use test 1
-        -- card.ability.uses = card.ability.uses - 1
-    end,
-    calculate = function(self, card, context)
-        if context.joker_main and G.GAME.dollars then
-            if card.ability.xmult ~= 1 then
-                VSM.multiply_money(card.ability.money_mult)
-                return { Xmult = card.ability.xmult }
-            else
-                VSM.multiply_money(card.ability.money_mult)
-                return {
-                    message = 'X$' .. card.ability.money_mult,
-                    colour = G.C.MONEY
-                }
-            end
-        end
-        -- if context.setting_blind then
-        --     VSM.crash('test')
-        -- end
-    end,
-    update = function(self, card, dt)
-        card.ability.extra.dco = card.ability.extra.dco + 1
-        if card.ability.extra.dco > #VSM.dco_rarities then
-            card.ability.extra.dco = 1
-        end
-        local animation_params = {
-            card = card,
-            dt = dt,
-            max_x = 1,
-            max_y = 14,
-            interval = 0.35
-        }
-        VSM.animate_sprite(animation_params)
-    end,
-    set_badges = function(self, card, badges)
-        badges[#badges+1] = create_badge("Test", G.C.RED, G.C.WHITE, 1 )
-    end
-}
 VSM.misc_joker{key = "blueprint_decoy", -- i'm so evil >=)
     rarity = 3,
+    cost = 10,
     atlas = 'Joker',
     pos = { y = 3 },
     prefix_config = { atlas = false },
@@ -122,13 +46,16 @@ VSM.misc_joker{key = "putin",
     desc = {
         "changes music to",
         "{C:attention}anthem of russia",
-        "{C:enhanced}+1{} card selection limit"
+        "{C:enhanced}+3{} card selection limit",
+        "{C:attention}+2{} hand size"
     },
     add_to_deck = function(self, card, from_debuff)
-        VSM.add_csl(1)
+        VSM.add_csl(3)
+        G.hand.config.card_limit = G.hand.config.card_limit + 2
     end,
     remove_from_deck = function(self, card, from_debuff)
-        VSM.add_csl(-1)
+        VSM.add_csl(-3)
+        G.hand.config.card_limit = G.hand.config.card_limit - 2
     end
 }
 VSM.misc_joker{key = "hypercam",
@@ -351,10 +278,9 @@ VSM.misc_joker{key = "dahc_gnignah",
         end
     end
 }
-VSM.misc_joker{key = "hpargotohp",
+VSM.misc_joker{name = "hpargotohP",
     pos = { x = 5 },
     pixel_size = { w = 71, h = 80 },
-    name = "hpargotohP",
     desc = {
         "last played {C:attention}Ace",
         "gives {X:chips,C:white}X2.5{} Chips",
@@ -376,11 +302,10 @@ VSM.misc_joker{key = "hpargotohp",
         end
     end
 }
-VSM.misc_joker{key = "imbadatnamingjokers",
+VSM.misc_joker{name = "ImBadAtNamingJokers",
     rarity = 'unreal',
     config = { exponent = 1.1 },
     blueprint_compat = false,
-    name = "ImBadAtNamingJokers",
     desc = {
         "i like pumpkin on his head",
         "{X:money,C:white}^$#2#{} at end of round",
@@ -430,8 +355,8 @@ VSM.misc_joker{key = "scoring_god",
     name = "The God of Scoring",
     desc = {
         "{X:mult,C:white}^12{} Mult and {X:chips,C:white}<<345{} Chips",
-        "if sol doesn't equals to {C:sol}2",
-        "{C:sol}+1{} sol"
+        "if sol doesn't equals to {C:vsm_sol}2",
+        "{C:vsm_sol}+1{} sol"
     },
     calculate = function(self, card, context)
         if context.joker_main then
@@ -452,10 +377,9 @@ VSM.misc_joker{key = "scoring_god",
         VSM.set_sol(G.GAME.vsm_sol - 1)
     end
 }
-VSM.misc_joker{key = "addiction",
+VSM.misc_joker{name = "Addiction",
     rarity = 'horrific',
     config = { mods = 10 },
-    name = "Addiction",
     desc = {
             "Gives {X:mult,C:white}^Mult{} equal to",
             "number of my mods",
@@ -474,7 +398,7 @@ VSM.misc_joker{key = "addiction",
 VSM.misc_joker{key = "conjoined",
     config = { cc_mult = 4 },
     name = "Conjoined Jokers",
-    desc = { "{X:concat_mult,C:white}||#1#{} Mult" },
+    desc = { "{X:vsm_concat_mult,C:white}||#1#{} Mult" },
     loc_vars = function(self, info_queue, card)
         return { vars = { card.ability.cc_mult } }
     end,
@@ -507,12 +431,11 @@ VSM.misc_joker{key = "forgot",
         'and awesome i am, wait a minute... didnt we have been here before?'
     }
 }
-VSM.misc_joker{key = "igiulaw",
+VSM.misc_joker{name = "igiulaW",
     rarity = 4,
     pos = { x = 7 },
     soul_pos = { x = 7, y = 1 },
     config = { x_chips = 2.25 },
-    name = "igiulaW",
     desc = {
         'every card held in hand',
         'gives {X:chips,C:white}X#1#{} Chips',
@@ -750,9 +673,8 @@ VSM.misc_joker{key = 'mark_of_chosen',
         end
     end,
 }
-VSM.misc_joker{key = 'rekih',
+VSM.misc_joker{name = 'rekiH',
     rarity = 2,
-    name = 'rekiH',
     pos = { x = 2, y = 1 },
     desc = {
         'Every {C:attention}card{} in hand',
@@ -786,17 +708,20 @@ VSM.misc_joker{key = 'gold_ingot',
         'always gives {C:money}money{}'
     },
     add_to_deck = function(self, card, from_debuff)
-        function pseudorandom(seed, min, max)
-            if seed ~= 'lucky_money' then return VSM.ORIG_PSEUDORANDOM(seed, min, max) else return 0 end
+        if not VSM.has_joker('all_infs') then
+            function pseudorandom(seed, min, max)
+                if seed ~= 'lucky_money' then return VSM.ORIG_PSEUDORANDOM(seed, min, max) else return 0 end
+            end
         end
     end,
     remove_from_deck = function(self, card, from_debuff)
-        pseudorandom = VSM.ORIG_PSEUDORANDOM
+        if not VSM.has_joker('all_infs') then
+            pseudorandom = VSM.ORIG_PSEUDORANDOM
+        end
     end
 }
-VSM.misc_joker{key = "assembly",
+VSM.misc_joker{name = "Assembly",
     rarity = 'absurd',
-    name = "Assembly",
     desc = {
         "turns {C:chips}Chips{} and {C:mult}Mult{}", -- JACKPOT!!!
         "into {C:green}binary code{} {C:dark_edition}5{} times"
@@ -812,8 +737,7 @@ VSM.misc_joker{key = "assembly",
         end
     end
 }
-VSM.misc_joker{key = "penguin", -- made in joker forge because i'm a lazy f##k
-    name = 'Penguin',
+VSM.misc_joker{name = 'Penguin', -- made in joker forge because i'm a lazy f##k
     desc = {
         '{X:red,C:white}x3500{} Mult if',
         'your OS is {C:attention}Linux{}'
@@ -854,7 +778,7 @@ VSM.misc_joker{key = "4_jimbos",
     name = "4 Of Jimbos",
     desc = {
         "{C:blue}+#1#{} Chips",
-        "{C:red}WIP"
+        VSM.wip_text
     },
     config = { chips = 44 },
     loc_vars = function(self, info_queue, card)
@@ -952,7 +876,7 @@ VSM.misc_joker{key = "eeny_meeny_miny_moe",
     desc = {
         "Retriggers {C:attention}random{} played",
         "card {C:attention}2{} additional times",
-        "{C:red}WIP, very buggy",
+        VSM.wip_text .. "{C:red}, very buggy",
         "{C:inactive}(it still works sometimes)"
     },
     calculate = function(self, card, context)
@@ -1078,4 +1002,182 @@ VSM.misc_joker{key = 'wi1d_joker',
             end
         end
 	end
+}
+VSM.misc_joker{name = 'Ruler',
+    rarity = 3,
+    desc = {
+        '{C:vsm_fs_req}+1 Straight{} requirement',
+        '{C:blue}+1{} card play limit',
+        'gains {C:mult}+20{} mult every time',
+        'hand that contains a straight is played',
+        '{C:inactive}(Currently {C:red}+#1#{C:inactive} Mult)'
+    },
+    config = { cur_mult = 0, mult_gain = 20 },
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.cur_mult, card.ability.mult_gain } }
+    end,
+    calculate = function(self, card, context)
+        if context.before then
+            if next(context.poker_hands['Straight']) then
+                card.ability.cur_mult = card.ability.cur_mult + card.ability.mult_gain
+                return {
+                    message = '+20 Mult'
+                }
+            end
+        end
+        if context.joker_main then
+            if card.ability.cur_mult ~= 0 then
+                return {
+                    mult = card.ability.cur_mult
+                }
+            end
+        end
+    end,
+    add_to_deck = function(self, card, from_debuff)
+        G.GAME.vsm_straight_req = G.GAME.vsm_straight_req + 1
+        VSM.add_csl(1, true, false)
+    end,
+    remove_to_deck = function(self, card, from_debuff)
+        G.GAME.vsm_straight_req = G.GAME.vsm_straight_req - 1
+        VSM.add_csl(-1, true, false)
+    end
+}
+VSM.misc_joker{name = 'Monkey',
+    rarity = 2,
+    desc = {
+        '{C:attention}Bananafies{} random card in deck',
+        'at {C:attention}end{} of round'
+    },
+    calculate = function(self, card, context)
+        if context.end_of_round and not context.individual and not context.repetition then
+            local rcard = pseudorandom_element(G.playing_cards, pseudoseed('vsm_monkey'))
+            rcard:vsm_bananafy()
+            return {
+                message = 'Bananafied!'
+            }
+        end
+    end
+}
+VSM.misc_joker{key = 'one_finger',
+    rarity = 'mythic',
+    name = 'One Finger',
+    desc = {
+        "{C:vsm_fs_req}-4 Flush{} requirement",
+        "gain {X:mult,C:white}^#2#{} Mult every time",
+        "hand that contains a {C:attention}flush{} is {C:attention}played",
+        "{C:inactive}(currently {X:mult,C:white}^#1#{C:inactive} Mult)"
+    },
+    config = { emult = 0.5, emult_gain = 0.1 },
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.emult, card.ability.emult_gain } }
+    end,
+    add_to_deck = function(self, card, from_debuff)
+        G.GAME.vsm_flush_req = G.GAME.vsm_flush_req - 4
+    end,
+    remove_from_deck = function(self, card, from_debuff)
+        G.GAME.vsm_flush_req = G.GAME.vsm_flush_req + 4
+    end,
+    calculate = function(self, card, context)
+        if context.before and not context.blueprint then
+            if next(context.poker_hands['Flush']) then
+                card.ability.emult = card.ability.emult + card.ability.emult_gain
+                return {
+                    message = '^' .. card.ability.emult_gain
+                }
+            end
+        end
+        if context.joker_main then
+            if card.ability.emult ~= 1 then
+                return {
+                    Emult_mod = card.ability.emult,
+                    message = '^' .. card.ability.emult .. ' Mult',
+                    colour = G.C.RED
+                }
+            end
+        end
+    end
+}
+VSM.misc_joker{name = 'Dealer',
+    rarity = 'mythic',
+    desc = {
+        '{C:purple}+3 consumable slots',
+        'sell this joker to gain {C:vsm_gamble_prob}+0.1 gamble probability',
+        'for each {C:vsm_gamble}Gamble Card{} in your {C:attention}consumable slots',
+        'creates {C:attention}random {C:vsm_gamble}Gamble Card{} at end of {C:attention}round',
+        '{C:inactive}(must have room)',
+    },
+    add_to_deck = function(self, card, from_debuff)
+        G.consumeables:change_size(3)
+    end,
+    calculate = function(self, card, context)
+        if context.end_of_round and not context.individual and not context.repetition then
+            local gcard = create_card('Gamble', G.consumeables, nil, nil, nil, nil, nil, 'vsm_' .. self.key)
+            gcard:add_to_deck()
+            G.consumeables:emplace(gcard)
+            card:juice_up(0.3, 0.5)
+            return {
+                message = '+1 Gamble',
+                colour = G.C.VSM.GAMBLE
+            }
+        end
+        if context.selling_self then
+            local gamble_count = 0
+            for i = 1, #G.consumeables.cards do
+                if G.consumeables.cards[i].ability.set == 'Gamble' then
+                    gamble_count = gamble_count + 1
+                end
+            end
+            gamble_count = gamble_count * 0.1
+            G.GAME.vsm_gamble.probability = G.GAME.vsm_gamble.probability + gamble_count
+            return {
+                message = '+' .. gamble_count,
+                colour = G.C.VSM.GAMBLE_PROB
+            }
+        end
+    end,
+    remove_from_deck = function(self, card, from_debuff)
+        G.consumeables:change_size(-3)
+    end
+}
+VSM.misc_joker{key = 'upgrade_1',
+    rarity = 3,
+    name = '#1#J1 | Big num - Big good',
+    desc = {
+        '{V:1}$#2#',
+        'Gains {X:mult,C:white}X#4#{} Mult for',
+        'each {C:attention}level{} bought',
+        '{X:mult,C:white}X#3#{}                  {C:inactive}(#5#/5)',
+    },
+    config = { mult = { gain = 0.5, current = 1 }, cost = { gain = 5, current = 5 }, level = 0, used = false },
+    loc_vars = function(self, info_queue, card)
+        local cm = card.ability.mult
+        local cc = card.ability.cost
+        local cl = card.ability.level
+        local money_color
+        if cl < 5 then
+            money_color = G.C.MONEY
+        else
+            money_color = G.C.VSM.BLACK
+        end
+        return { vars = { '#', cc.current, cm.current, cm.gain,
+        cl, colours = { money_color } } }
+    end,
+    can_use = function(self, card)
+        return G.GAME.dollars >= card.ability.cost.current and card.ability.level < 5
+    end,
+    use = function(self, card)
+        ease_dollars(math.negate(card.ability.cost.current))
+        card.ability.level = card.ability.level + 1
+        card.ability.mult.current = card.ability.mult.current + card.ability.mult.gain
+        if card.ability.level < 5 then
+            card.ability.cost.current = card.ability.cost.current + card.ability.cost.gain
+        end
+    end,
+    calculate = function(self, card, context)
+        if context.joker_main then
+            return {
+                xmult = card.ability.mult.current
+            }
+        end
+    end
 }

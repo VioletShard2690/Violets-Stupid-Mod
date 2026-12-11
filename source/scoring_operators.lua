@@ -84,3 +84,75 @@ SMODS.Scoring_Calculation{key = "niw",
     end,
     text = 'NIW'
 }
+SMODS.Scoring_Calculation{key = "less",
+    func = function(self, chips, mult, flames)
+        if chips < mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '<'
+}
+SMODS.Scoring_Calculation{key = "loq",
+    func = function(self, chips, mult, flames)
+        if chips <= mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '<='
+}
+SMODS.Scoring_Calculation{key = "more",
+    func = function(self, chips, mult, flames)
+        if chips > mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '>'
+}
+SMODS.Scoring_Calculation{key = "moq",
+    func = function(self, chips, mult, flames)
+        if chips >= mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '>='
+}
+SMODS.Scoring_Calculation{key = "eq",
+    func = function(self, chips, mult, flames)
+        if chips == mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '=='
+}
+SMODS.Scoring_Calculation{key = "neq",
+    func = function(self, chips, mult, flames)
+        if chips ~= mult then
+            return 1
+        end
+        return 0
+    end,
+    text = '~!='
+}
+SMODS.Scoring_Calculation{key = "nil",
+    func = function(self, chips, mult, flames)
+        return chips
+    end,
+    text = 'nil'
+}
+SMODS.Scoring_Calculation{key = "alt_bit_shift_right",
+    func = function(self, chips, mult, flames)
+        return chips - 2 ^ mult
+    end,
+    text = '>>>'
+}
+SMODS.Scoring_Calculation{key = "alt_bit_shift_left",
+    func = function(self, chips, mult, flames)
+        return chips + 2 ^ mult
+    end,
+    text = '<<<'
+}

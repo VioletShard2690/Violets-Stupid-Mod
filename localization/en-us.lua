@@ -7,15 +7,18 @@ return {
             ch_c_vsm_no_flush={
                 "Can't play hands that contain a flush"
             },
-			ch_c_vsm_equals_neg_2_sol={
-				"{X:dark_sol,C:white}=-2{} Sol"
+			ch_c_vsm_equals_neg_8_sol={
+				"{X:vsm_dark_sol,C:white}=-8{} Sol"
 			},
 			ch_c_vsm_cant_change_sol={
-				"{C:sol}Sol{} cant be changed",
+				"{C:vsm_sol}Sol{} cant be changed",
             },
 			ch_c_vsm_all_windows = {
-				"All Jokers are {C:eternal}Windows{}"
+				"All Jokers has {C:attention}Windows{} installed"
 			},
+			ch_c_vsm_only_gamble_in_shop = {
+				'Only {C:vsm_gamble}Gamble Cards{} can appear in {C:attention}shop'
+			}
         },
 		suits_plural = {
 			vsm_leaves = "Leaves",

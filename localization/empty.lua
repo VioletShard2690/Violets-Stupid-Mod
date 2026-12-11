@@ -4319,7 +4319,7 @@ return {
             ch_c_vsm_no_flush={
                 " "
             },
-			ch_c_vsm_equals_neg_2_sol={
+			ch_c_vsm_equals_neg_8_sol={
 				" "
 			},
 			ch_c_vsm_cant_change_sol={
@@ -4328,6 +4328,9 @@ return {
 			ch_c_vsm_all_windows = {
 				" "
 			},
+			ch_c_vsm_only_gamble_in_shop = {
+				' '
+			}
         },
     },
 }
